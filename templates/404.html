@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 - Page Not Found | {{ app_name }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="error-page">
+  <main class="error-shell">
+    <div class="error-card">
+      <span class="status-pill status-pill--warn">HTTP 404</span>
+      <h1>Route Not Found</h1>
+      <p>
+        The requested cloud endpoint or page does not exist on this server.
+        Verify the URL or return to the CloudDeploy dashboard.
+      </p>
+      <div class="error-actions">
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Back to Home</a>
+        <a href="{{ url_for('health') }}" class="btn btn-outline">Check /health</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

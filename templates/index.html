@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CloudDeploy - Scalable Flask Web Application engineered for AWS deployment using VPC, Public Subnet, Internet Gateway, Security Group, and EC2.">
+  <title>{{ app_name }} | Scalable Web App on AWS Cloud</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <!-- Background Ambient Effects -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--top" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--mid" aria-hidden="true"></div>
+
+  <!-- Navigation Header -->
+  <header class="site-header" id="top">
+    <nav class="nav-container" aria-label="Primary Navigation">
+      <a href="#home" class="brand" aria-label="CloudDeploy Home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+            <path d="M12 12v6m0-6-2.5 2.5M12 12l2.5 2.5"/>
+          </svg>
+        </span>
+        <span class="brand-text">Cloud<strong>Deploy</strong></span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home" class="nav-link active">Home</a></li>
+        <li><a href="#about-cloud" class="nav-link">Cloud Basics</a></li>
+        <li><a href="#overview" class="nav-link">Overview</a></li>
+        <li><a href="#architecture" class="nav-link">Architecture</a></li>
+        <li><a href="#infrastructure" class="nav-link">Infrastructure</a></li>
+        <li><a href="#tech-stack" class="nav-link">Tech Stack</a></li>
+        <li><a href="#features" class="nav-link">Features</a></li>
+        <li><a href="#deployment" class="nav-link">Deployment</a></li>
+        <li><a href="#contact" class="nav-link">Contact</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="#deployment" class="env-chip {{ 'env-chip--aws' if runtime.is_aws else 'env-chip--local' }}" id="navEnvChip" title="Click to inspect live runtime status">
+          <span class="pulse-dot"></span>
+          <span id="navEnvLabel">{{ 'AWS EC2' if runtime.is_aws else 'Localhost' }}</span>
+        </a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-menu" id="mobileMenu" hidden>
+      <a href="#home" class="mobile-link">Home</a>
+      <a href="#about-cloud" class="mobile-link">About Cloud Computing</a>
+      <a href="#overview" class="mobile-link">Project Overview</a>
+      <a href="#architecture" class="mobile-link">AWS Cloud Architecture</a>
+      <a href="#infrastructure" class="mobile-link">Cloud Infrastructure</a>
+      <a href="#tech-stack" class="mobile-link">Technology Stack</a>
+      <a href="#features" class="mobile-link">Features</a>
+      <a href="#deployment" class="mobile-link">Deployment Information</a>
+      <a href="#contact" class="mobile-link">Contact</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HERO / HOME SECTION -->
+    <section id="home" class="hero section">
+      <div class="container hero-grid">
+        <div class="hero-content reveal">
+          <div class="hero-eyebrow">
+            <span class="badge badge--blue">AWS Cloud Computing Practical</span>
+            <span class="badge {{ 'badge--green' if runtime.is_aws else 'badge--amber' }}" id="heroEnvBadge">
+              {{ runtime.status_badge }}
+            </span>
+          </div>
+
+          <h1 class="hero-title">
+            Deploy a <span class="text-gradient">Scalable Web App</span> on Amazon Web Services
+          </h1>
+
+          <p class="hero-subtitle">
+            <strong>CloudDeploy</strong> is a production-ready Python &amp; Flask web application
+            architected for deployment inside an isolated AWS Virtual Private Cloud (VPC) with a
+            Public Subnet, Internet Gateway, Security Group, Gunicorn WSGI, and Amazon EC2.
+          </p>
+
+          <div class="hero-cta">
+            <a href="#architecture" class="btn btn-primary">
+              <span>Explore AWS Architecture</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M5 12h14m-6-6 6 6-6 6"/>
+              </svg>
+            </a>
+            <button type="button" class="btn btn-outline" id="heroHealthBtn">
+              <span>Ping /health Endpoint</span>
+            </button>
+            <a href="#contact" class="btn btn-ghost">Contact Team</a>
+          </div>
+
+          <!-- Instant Health Probe Output -->
+          <div class="probe-banner" id="heroProbeBanner" aria-live="polite" hidden>
+            <span class="probe-dot"></span>
+            <code id="heroProbeText">Checking /health...</code>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="metric-item">
+              <span class="metric-value">10.0.0.0/16</span>
+              <span class="metric-label">Custom AWS VPC CIDR</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value">10.0.1.0/24</span>
+              <span class="metric-label">Public Subnet Block</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value">t2.micro</span>
+              <span class="metric-label">Free-Tier EC2 Target</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Right Visual Card -->
+        <div class="hero-panel reveal">
+          <div class="glass-card topology-card">
+            <div class="card-header-bar">
+              <div class="window-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <span class="mono-label">live-runtime-telemetry.json</span>
+              <span class="status-tag {{ 'status-tag--aws' if runtime.is_aws else 'status-tag--local' }}" id="panelEnvTag">
+                {{ 'LIVE ON AWS' if runtime.is_aws else 'LOCAL DEV' }}
+              </span>
+            </div>
+
+            <div class="topology-list">
+              <div class="topo-row">
+                <span class="topo-step">01</span>
+                <div>
+                  <strong>VPC &amp; Routing</strong>
+                  <p>IGW + Route Table (0.0.0.0/0)</p>
+                </div>
+                <span class="topo-pill">IaC Ready</span>
+              </div>
+              <div class="topo-row">
+                <span class="topo-step">02</span>
+                <div>
+                  <strong>Security Group</strong>
+                  <p>HTTP :80 Public | SSH :22 Restricted</p>
+                </div>
+                <span class="topo-pill">Hardened</span>
+              </div>
+              <div class="topo-row">
+                <span class="topo-step">03</span>
+                <div>
+                  <strong>WSGI &amp; Flask Runtime</strong>
+                  <p id="panelServerName">{{ runtime.server_software }}</p>
+                </div>
+                <span class="topo-pill topo-pill--ok" id="panelHealthStatus">Healthy</span>
+              </div>
+            </div>
+
+            <div class="telemetry-grid">
+              <div class="tele-box">
+                <span>Host</span>
+                <strong id="teleHost">{{ runtime.hostname }}</strong>
+              </div>
+              <div class="tele-box">
+                <span>Python</span>
+                <strong id="telePython">{{ runtime.python_version }}</strong>
+              </div>
+              <div class="tele-box">
+                <span>Target Region</span>
+                <strong id="teleRegion">{{ runtime.aws_region }}</strong>
+              </div>
+              <div class="tele-box">
+                <span>Uptime</span>
+                <strong id="teleUptime">{{ runtime.uptime_seconds }}s</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ABOUT CLOUD COMPUTING -->
+    <section id="about-cloud" class="section section--alt">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">01 / Fundamentals</span>
+          <h2>About Cloud Computing</h2>
+          <p>
+            Cloud computing delivers on-demand compute, networking, and storage resources over the
+            internet with pay-as-you-go pricing, eliminating the need to buy and maintain physical servers.
+          </p>
+        </div>
+
+        <div class="cards-grid cards-grid--4">
+          <article class="feature-card reveal">
+            <div class="icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h.01M6 17.5h.01"/>
+              </svg>
+            </div>
+            <h3>On-Demand Compute (IaaS)</h3>
+            <p>
+              Infrastructure as a Service lets developers provision virtual servers like Amazon EC2
+              in minutes rather than waiting weeks for hardware procurement.
+            </p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+              </svg>
+            </div>
+            <h3>Network Isolation</h3>
+            <p>
+              Virtual Private Clouds (VPCs) carve out logically isolated network boundaries with
+              custom IP ranges, subnets, route tables, and stateful firewalls.
+            </p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/>
+              </svg>
+            </div>
+            <h3>Elastic Scalability</h3>
+            <p>
+              Applications can scale vertically by upgrading instance sizes or horizontally by
+              adding multiple instances behind a load balancer as traffic grows.
+            </p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
+              </svg>
+            </div>
+            <h3>Cost Optimization</h3>
+            <p>
+              Using AWS Free-Tier eligible <code>t2.micro</code> instances and automated CloudFormation
+              templates prevents over-provisioning and enables clean teardown.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PROJECT OVERVIEW -->
+    <section id="overview" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">02 / Practical Objective</span>
+          <h2>Project Overview</h2>
+          <p>
+            Bridging software engineering and cloud infrastructure by building a full-stack Python
+            web application and preparing every artifact required for real AWS VPC + EC2 deployment.
+          </p>
+        </div>
+
+        <div class="overview-grid">
+          <div class="glass-card overview-main reveal">
+            <h3>Problem Statement &amp; Solution</h3>
+            <p>
+              Running a Flask app on <code>localhost</code> is suitable only for development. Beginners
+              often struggle to transition from a local development server to a secure, internet-accessible
+              cloud deployment. <strong>CloudDeploy</strong> solves this by pairing a clean Flask + Gunicorn
+              application with repeatable AWS CloudFormation Infrastructure as Code and step-by-step setup scripts.
+            </p>
+
+            <div class="highlight-list">
+              {% for item in highlights %}
+              <div class="highlight-item">
+                <span class="highlight-tag">{{ item.tag }}</span>
+                <div>
+                  <h4>{{ item.title }}</h4>
+                  <p>{{ item.detail }}</p>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <aside class="overview-side reveal">
+            <div class="glass-card mini-stat-card">
+              <span class="mini-label">Project Title</span>
+              <h4>Deploy a Scalable Web App on a Cloud Provider</h4>
+              <p>College Cloud Computing Fundamentals Practical</p>
+            </div>
+            <div class="glass-card mini-stat-card">
+              <span class="mini-label">Cloud Provider</span>
+              <h4>Amazon Web Services (AWS)</h4>
+              <p>VPC, Public Subnet, IGW, Route Table, Security Group, EC2</p>
+            </div>
+            <div class="glass-card mini-stat-card">
+              <span class="mini-label">Deployment Automation</span>
+              <h4>AWS CloudFormation + Bash</h4>
+              <p>Zero hardcoded credentials; SSH restricted to user IP</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. AWS CLOUD ARCHITECTURE -->
+    <section id="architecture" class="section section--alt">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">03 / Request Lifecycle</span>
+          <h2>AWS Cloud Architecture</h2>
+          <p>
+            Trace how an incoming HTTP request travels from a user's browser through AWS networking
+            layers down to the Gunicorn WSGI worker and Flask route handler. Click any layer to inspect it.
+          </p>
+        </div>
+
+        <div class="arch-layout">
+          <!-- Interactive Pipeline -->
+          <div class="arch-pipeline reveal" role="tablist" aria-label="AWS Architecture Layers">
+            <button type="button" class="arch-step active" data-layer="user">
+              <span class="step-num">1</span>
+              <span class="step-info">
+                <strong>User &amp; Public Internet</strong>
+                <small>Browser sends HTTP request on Port 80</small>
+              </span>
+            </button>
+            <button type="button" class="arch-step" data-layer="igw">
+              <span class="step-num">2</span>
+              <span class="step-info">
+                <strong>Internet Gateway (IGW)</strong>
+                <small>Entry &amp; exit point for the AWS VPC</small>
+              </span>
+            </button>
+            <button type="button" class="arch-step" data-layer="vpc">
+              <span class="step-num">3</span>
+              <span class="step-info">
+                <strong>AWS VPC &amp; Route Table</strong>
+                <small>10.0.0.0/16 network &amp; 0.0.0.0/0 route</small>
+              </span>
+            </button>
+            <button type="button" class="arch-step" data-layer="subnet">
+              <span class="step-num">4</span>
+              <span class="step-info">
+                <strong>Public Subnet (10.0.1.0/24)</strong>
+                <small>Auto-assigns Public IPv4 to EC2 instance</small>
+              </span>
+            </button>
+            <button type="button" class="arch-step" data-layer="sg">
+              <span class="step-num">5</span>
+              <span class="step-info">
+                <strong>Security Group Firewall</strong>
+                <small>Allows Port 80 HTTP; restricts Port 22 SSH</small>
+              </span>
+            </button>
+            <button type="button" class="arch-step" data-layer="ec2">
+              <span class="step-num">6</span>
+              <span class="step-info">
+                <strong>EC2 + Gunicorn + Flask</strong>
+                <small>Linux VM running production WSGI workers</small>
+              </span>
+            </button>
+
+            <div class="glass-card arch-inspector" id="archInspector">
+              <span class="inspector-badge" id="inspectorBadge">Layer 1 / 6</span>
+              <h3 id="inspectorTitle">User &amp; Public Internet</h3>
+              <p id="inspectorDesc">
+                A student, evaluator, or end user opens the EC2 Public IPv4 address in any browser.
+                The HTTP GET request travels over the public internet toward the AWS Region endpoint.
+              </p>
+              <div class="inspector-meta">
+                <span>Protocol: <strong id="inspectorProto">HTTP / TCP</strong></span>
+                <span>Target: <strong id="inspectorTarget">Public IPv4 :80</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Architecture Diagram Preview -->
+          <div class="glass-card diagram-frame reveal">
+            <div class="diagram-header">
+              <span>diagrams/aws-architecture.svg</span>
+              <a href="{{ url_for('static', filename='images/aws-architecture.svg') }}" target="_blank" rel="noopener" class="diagram-link">Open Full SVG</a>
+            </div>
+            <img
+              src="{{ url_for('static', filename='images/aws-architecture.svg') }}"
+              alt="AWS Cloud Architecture Diagram showing User, Internet, Internet Gateway, AWS VPC, Public Subnet, Security Group, EC2 Instance, Gunicorn, and Flask Web Application"
+              class="diagram-img"
+              loading="lazy"
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CLOUD INFRASTRUCTURE -->
+    <section id="infrastructure" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">04 / Mandatory AWS Components</span>
+          <h2>Cloud Infrastructure Specifications</h2>
+          <p>
+            Every mandatory AWS resource is codified in <code>infrastructure/cloudformation.yaml</code>
+            with beginner-friendly defaults and strict security controls.
+          </p>
+        </div>
+
+        <div class="cards-grid cards-grid--3">
+          <article class="infra-card reveal">
+            <div class="infra-head">
+              <span class="infra-badge">Network</span>
+              <code>AWS::EC2::VPC</code>
+            </div>
+            <h3>Amazon VPC</h3>
+            <p>Isolated virtual network with CIDR block <code>10.0.0.0/16</code>, providing 65,536 private IP addresses with DNS hostnames enabled.</p>
+          </article>
+
+          <article class="infra-card reveal">
+            <div class="infra-head">
+              <span class="infra-badge">Subnetting</span>
+              <code>AWS::EC2::Subnet</code>
+            </div>
+            <h3>Public Subnet</h3>
+            <p>Allocated <code>10.0.1.0/24</code> inside Availability Zone A with <code>MapPublicIpOnLaunch: true</code> so EC2 gets a public IP.</p>
+          </article>
+
+          <article class="infra-card reveal">
+            <div class="infra-head">
+              <span class="infra-badge">Connectivity</span>
+              <code>AWS::EC2::InternetGateway</code>
+            </div>
+            <h3>Internet Gateway</h3>
+            <p>Horizontally scaled, redundant AWS gateway attached to the VPC to allow internet communication.</p>
+          </article>
+
+          <article class="infra-card reveal">
+            <div class="infra-head">
+              <span class="infra-badge">Routing</span>
+              <code>AWS::EC2::RouteTable</code>
+            </div>
+            <h3>Route Table (0.0.0.0/0)</h3>
+            <p>Contains a default IPv4 route directing all non-local traffic (<code>0.0.0.0/0</code>) to the attached Internet Gateway.</p>
+          </article>
+
+          <article class="infra-card reveal">
+            <div class="infra-head">
+              <span class="infra-badge">Firewall</span>
+              <code>AWS::EC2::SecurityGroup</code>
+            </div>
+            <h3>Security Group</h3>
+            <p>Allows inbound HTTP (Port 80) for web users and restricts SSH (Port 22) strictly to the admin's CIDR IP (e.g., <code>x.x.x.x/32</code>).</p>
+          </article>
+
+          <article class="infra-card reveal">
+            <div class="infra-head">
+              <span class="infra-badge">Compute</span>
+              <code>AWS::EC2::Instance</code>
+            </div>
+            <h3>Amazon EC2 Instance</h3>
+            <p>Free-Tier eligible <code>t2.micro</code> virtual machine running Ubuntu/Amazon Linux with UserData bootstrap and systemd.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. TECHNOLOGY STACK -->
+    <section id="tech-stack" class="section section--alt">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">05 / Engineering Stack</span>
+          <h2>Technology Stack</h2>
+          <p>
+            Built on battle-tested open-source web technologies paired with AWS Infrastructure as Code.
+          </p>
+        </div>
+
+        <div class="stack-grid">
+          <div class="stack-card reveal">
+            <span class="stack-role">Backend Language</span>
+            <h3>Python 3</h3>
+            <p>Clean modular backend with type hints, environment configuration, and standard-library tooling.</p>
+          </div>
+          <div class="stack-card reveal">
+            <span class="stack-role">Web Framework</span>
+            <h3>Flask 3</h3>
+            <p>Lightweight WSGI web framework handling templates, JSON APIs, validation, and 404/500 handlers.</p>
+          </div>
+          <div class="stack-card reveal">
+            <span class="stack-role">Production Server</span>
+            <h3>Gunicorn WSGI</h3>
+            <p>Pre-fork worker model serving concurrent HTTP requests reliably on Linux EC2 behind systemd.</p>
+          </div>
+          <div class="stack-card reveal">
+            <span class="stack-role">Frontend UI</span>
+            <h3>HTML5, CSS3 &amp; JS</h3>
+            <p>Semantic markup, responsive CSS Grid/Flexbox, custom SVG diagrams, and vanilla Fetch API.</p>
+          </div>
+          <div class="stack-card reveal">
+            <span class="stack-role">Cloud IaC</span>
+            <h3>AWS CloudFormation</h3>
+            <p>Declarative YAML template provisioning VPC, Subnet, IGW, Route Table, Security Group, and EC2.</p>
+          </div>
+          <div class="stack-card reveal">
+            <span class="stack-role">DevOps Automation</span>
+            <h3>Bash &amp; systemd</h3>
+            <p>Automated EC2 provisioning (<code>setup.sh</code>), app updates (<code>deploy.sh</code>), and auto-restart service.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. FEATURES -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">06 / Capabilities</span>
+          <h2>Key Application Features</h2>
+          <p>
+            Designed to demonstrate real cloud-native practices rather than static mockup pages.
+          </p>
+        </div>
+
+        <div class="cards-grid cards-grid--3">
+          <article class="feature-card reveal">
+            <h3>Honest Environment Detection</h3>
+            <p>Automatically inspects host markers and config to show whether CloudDeploy is running locally or on an actual AWS EC2 instance.</p>
+          </article>
+          <article class="feature-card reveal">
+            <h3>Live /health Endpoint</h3>
+            <p>Dedicated <code>GET /health</code> JSON endpoint returning service health, Python version, WSGI runtime, and uptime for monitoring.</p>
+          </article>
+          <article class="feature-card reveal">
+            <h3>Validated Contact API</h3>
+            <p>Full-stack <code>POST /api/contact</code> endpoint enforcing field length, email regex, sanitization, and persistent JSON logging.</p>
+          </article>
+          <article class="feature-card reveal">
+            <h3>Zero Hardcoded Secrets</h3>
+            <p>Configuration driven via <code>.env</code> and environment variables; AWS credentials are never embedded in source files.</p>
+          </article>
+          <article class="feature-card reveal">
+            <h3>Restricted SSH Security</h3>
+            <p>CloudFormation enforces an explicit <code>AllowedSSHLocation</code> parameter so Port 22 is never accidentally left open to the world.</p>
+          </article>
+          <article class="feature-card reveal">
+            <h3>Custom Error Pages</h3>
+            <p>Graceful branded <code>404.html</code> and <code>500.html</code> pages for browser requests and structured JSON errors for API routes.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. DEPLOYMENT INFORMATION -->
+    <section id="deployment" class="section section--alt">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">07 / Runtime &amp; Cloud Readiness</span>
+          <h2>Live Deployment Information</h2>
+          <p>
+            Real-time status reported directly by the Flask backend. CloudDeploy never simulates or
+            fakes an AWS deployment when running locally.
+          </p>
+        </div>
+
+        <div class="deployment-grid">
+          <!-- Honest Runtime Status Card -->
+          <div class="glass-card status-panel reveal">
+            <div class="status-panel-head">
+              <div>
+                <span class="mini-label">Current Runtime Environment</span>
+                <h3 id="deployStatusTitle">{{ runtime.status_badge }}</h3>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="refreshStatusBtn">
+                Refresh Status
+              </button>
+            </div>
+
+            <p class="status-reason" id="deployStatusReason">
+              Detection: {{ runtime.detection_reason }}
+            </p>
+
+            <dl class="status-table">
+              <div>
+                <dt>Environment Mode</dt>
+                <dd id="statusMode"><code>{{ runtime.mode }}</code></dd>
+              </div>
+              <div>
+                <dt>Deployed on AWS</dt>
+                <dd id="statusIsAws">{{ 'Yes (Verified EC2)' if runtime.is_aws else 'No (Local Machine)' }}</dd>
+              </div>
+              <div>
+                <dt>WSGI / HTTP Server</dt>
+                <dd id="statusServer">{{ runtime.server_software }}</dd>
+              </div>
+              <div>
+                <dt>Host Machine</dt>
+                <dd id="statusHost">{{ runtime.hostname }} ({{ runtime.platform }})</dd>
+              </div>
+              <div>
+                <dt>Target AWS Region</dt>
+                <dd id="statusRegion">{{ runtime.aws_region }}</dd>
+              </div>
+              <div>
+                <dt>Last Checked (UTC)</dt>
+                <dd id="statusTimestamp">{{ runtime.timestamp_utc }}</dd>
+              </div>
+            </dl>
+
+            <div class="endpoint-links">
+              <a href="{{ url_for('health') }}" target="_blank" rel="noopener" class="code-pill">GET /health</a>
+              <a href="{{ url_for('api_status') }}" target="_blank" rel="noopener" class="code-pill">GET /api/status</a>
+            </div>
+          </div>
+
+          <!-- Deployment Steps Summary -->
+          <div class="glass-card deploy-steps-card reveal">
+            <h3>How AWS Deployment Works</h3>
+            <ol class="deploy-steps-list">
+              <li>
+                <strong>1. Provision VPC &amp; EC2</strong>
+                <p>Deploy <code>infrastructure/cloudformation.yaml</code> in AWS CloudFormation with your personal IP for SSH.</p>
+              </li>
+              <li>
+                <strong>2. Connect &amp; Bootstrap</strong>
+                <p>SSH into the EC2 instance using your <code>.pem</code> key and run <code>deployment/setup.sh</code>.</p>
+              </li>
+              <li>
+                <strong>3. Start Gunicorn Service</strong>
+                <p>Enable <code>deployment/gunicorn.service</code> via <code>systemd</code> and forward HTTP traffic on Port 80.</p>
+              </li>
+              <li>
+                <strong>4. Verify /health</strong>
+                <p>Open <code>http://&lt;EC2-PUBLIC-IP&gt;/health</code> to confirm <code>is_aws: true</code> and healthy uptime.</p>
+              </li>
+            </ol>
+            <div class="cost-note">
+              <strong>AWS Cost Note:</strong> Using one <code>t2.micro</code> instance stays within the AWS Free Tier (750 hrs/month for eligible new accounts). Always delete the CloudFormation stack after your college viva to avoid ongoing charges.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. CONTACT SECTION -->
+    <section id="contact" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">08 / Interactive Backend Demo</span>
+          <h2>Contact &amp; Project Feedback</h2>
+          <p>
+            Submit an inquiry or evaluation note below. This form sends a live <code>POST /api/contact</code>
+            request to Flask, validates all inputs on the server, and stores verified submissions.
+          </p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="glass-card contact-info reveal">
+            <h3>Submission &amp; API Details</h3>
+            <p>
+              Try submitting empty or invalid fields to test server-side validation, or submit a
+              complete message to receive a live submission confirmation ID from the Flask backend.
+            </p>
+            <ul class="contact-checklist">
+              <li>Client-side + server-side validation</li>
+              <li>Regex email verification &amp; length checks</li>
+              <li>JSON response with HTTP 201 / 400 status codes</li>
+              <li>Saved locally in <code>instance/contact_submissions.json</code></li>
+            </ul>
+            <div class="api-preview">
+              <span class="mini-label">Endpoint</span>
+              <code>POST /api/contact (application/json)</code>
+            </div>
+          </div>
+
+          <form id="contactForm" class="glass-card contact-form reveal" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="name">Full Name <span aria-hidden="true">*</span></label>
+                <input type="text" id="name" name="name" placeholder="e.g., Aarav Sharma" required minlength="2" maxlength="80">
+                <span class="field-error" id="error-name"></span>
+              </div>
+              <div class="form-group">
+                <label for="email">Email Address <span aria-hidden="true">*</span></label>
+                <input type="email" id="email" name="email" placeholder="e.g., student@college.edu" required maxlength="120">
+                <span class="field-error" id="error-email"></span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="organization">College / Organization</label>
+                <input type="text" id="organization" name="organization" placeholder="e.g., Dept. of Computer Science" maxlength="100">
+                <span class="field-error" id="error-organization"></span>
+              </div>
+              <div class="form-group">
+                <label for="inquiry_type">Inquiry Topic</label>
+                <select id="inquiry_type" name="inquiry_type">
+                  {% for topic in inquiry_types %}
+                  <option value="{{ topic }}">{{ topic }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="subject">Subject <span aria-hidden="true">*</span></label>
+              <input type="text" id="subject" name="subject" placeholder="e.g., AWS VPC Deployment Verification" required minlength="3" maxlength="120">
+              <span class="field-error" id="error-subject"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="message">Message <span aria-hidden="true">*</span></label>
+              <textarea id="message" name="message" rows="4" placeholder="Write your message (minimum 10 characters)..." required minlength="10" maxlength="1500"></textarea>
+              <span class="field-error" id="error-message"></span>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="submitContactBtn">
+                <span id="submitBtnText">Send Validated Message</span>
+              </button>
+            </div>
+
+            <div class="form-feedback" id="formFeedback" role="status" aria-live="polite" hidden></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 10. FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="#top" class="brand">
+          <span class="brand-text">Cloud<strong>Deploy</strong></span>
+        </a>
+        <p>
+          Cloud Computing Fundamentals Practical Project — Deploy a Scalable Web App on AWS using
+          VPC, Public Subnet, Internet Gateway, Security Group, Gunicorn, and Amazon EC2.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about-cloud">About Cloud Computing</a></li>
+          <li><a href="#architecture">AWS Architecture</a></li>
+          <li><a href="#infrastructure">Cloud Infrastructure</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Project Sections</h4>
+        <ul>
+          <li><a href="#tech-stack">Technology Stack</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#deployment">Deployment Status</a></li>
+          <li><a href="#contact">Contact Form</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Backend Endpoints</h4>
+        <ul>
+          <li><a href="{{ url_for('health') }}" target="_blank" rel="noopener">/health (JSON)</a></li>
+          <li><a href="{{ url_for('api_status') }}" target="_blank" rel="noopener">/api/status (JSON)</a></li>
+          <li><span>POST /api/contact</span></li>
+          <li><span>Version {{ app_version }}</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <span>CloudDeploy &mdash; Academic Cloud Computing Project</span>
+      <span>Environment: <strong>{{ 'AWS EC2' if runtime.is_aws else 'Local Development' }}</strong></span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
